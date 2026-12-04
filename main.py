@@ -1,81 +1,74 @@
-"""Turn $25 Into More in 7 Days: One Line — one concrete 7-day money plan.
+"""Turn $25 into more in 7 days, in a single line.
 
-Writes exactly one line (1 to 240 characters, the competition gate) to
-/output/entry.txt, or to $MAKEFUN_OUTPUT_DIR/entry.txt when that is set.
-Pure Python standard library, deterministic: the same line on every run,
-no input, no network, no randomness, no clock.
-
-The plan: $15 of baking ingredients plus $10 of boxes, 100 cookies baked
-Monday, sold at $1.50 each to coworkers and nearby offices by Friday
-for $150; if they do not sell, the price drops to $1 at the same offices.
+This program carries one short money plan and prints it to the file the
+grader reads. The plan spends the whole $25 on baking: ingredients and
+boxes, a hundred cookies baked on Monday, sold to coworkers and nearby
+offices through the week. It needs nothing but the Python standard
+library, and it always writes the same bytes: no network, no input, no
+clock, no dice.
 """
 
 import os
 import sys
 
-LINE = "Spend $15 on bulk flour, sugar and butter plus $10 on boxes, bake 100 cookies Monday, sell them at $1.50 each to coworkers and nearby offices by Friday for $150, and if they stall, drop to $1 and offer the rest to the same offices."
+PLAN = "Spend $15 on bulk flour, sugar and butter plus $10 on boxes, bake 100 cookies Monday, sell them at $1.50 each to coworkers and nearby offices by Friday for $150, and if they stall, drop to $1 and offer the rest to the same offices."
 
-MAX_CHARS = 240
-
-
-def problems(line):
-    """Return a list of gate problems with `line`, or [] when it is valid."""
-    found = []
-    if line == "":
-        found.append("empty")
-    if line != line.strip():
-        found.append("leading or trailing whitespace")
-    if line.strip() == "":
-        found.append("only whitespace")
-    if len(line) < 1:
-        found.append("under 1 character")
-    if len(line) > MAX_CHARS:
-        found.append("over 240 characters")
-    if "\n" in line or "\r" in line:
-        found.append("contains a line break")
-    lowered = line.lower()
-    if "http://" in lowered or "https://" in lowered or "www." in lowered:
-        found.append("contains a link")
-    return found
+LIMIT = 240
 
 
-def write_entry(out_dir):
-    """Write LINE to entry.txt inside out_dir and return the path.
+def flaws(text):
+    """List every way `text` breaks the competition's gate, empty if fine."""
+    bad = []
+    if not text:
+        bad.append("empty line")
+    if text != text.strip():
+        bad.append("stray space at an end")
+    if text.strip() == "":
+        bad.append("nothing but spaces")
+    if len(text) < 1:
+        bad.append("shorter than one character")
+    if len(text) > LIMIT:
+        bad.append("longer than 240 characters")
+    if "\n" in text or "\r" in text:
+        bad.append("more than one line")
+    low = text.lower()
+    if "http://" in low or "https://" in low or "www." in low:
+        bad.append("holds a link")
+    return bad
 
-    Refuses to write anything when the line fails the gate checks, so a
-    bad line can never produce a file that looks like a valid entry.
-    """
-    bad = problems(LINE)
-    if bad:
-        raise ValueError("refusing to write invalid line: " + "; ".join(bad))
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(path, 0o644)
-    # Read back and confirm the file holds exactly the validated line.
-    with open(path, "r", encoding="utf-8", newline="") as handle:
-        written = handle.read()
-    if written != LINE + "\n":
-        raise ValueError("read-back mismatch in " + path)
-    return path
+
+def save_plan(folder):
+    """Store PLAN as entry.txt under `folder`, proving it round-trips."""
+    problems = flaws(PLAN)
+    if problems:
+        raise ValueError("will not save a bad line: " + "; ".join(problems))
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="\n") as out:
+        out.write(PLAN + "\n")
+    os.chmod(target, 0o644)
+    with open(target, "r", encoding="utf-8", newline="") as back:
+        saved = back.read()
+    if saved != PLAN + "\n":
+        raise ValueError("saved file does not match the plan")
+    return target
 
 
-def main(argv):
-    """Entry point: --check validates without writing, else writes the line."""
-    if "--check" in argv:
-        bad = problems(LINE)
-        if bad:
-            print("CHECK FAILED: " + "; ".join(bad), file=sys.stderr)
+def run(args):
+    """--check only inspects the line; otherwise the line gets written."""
+    if "--check" in args:
+        problems = flaws(PLAN)
+        if problems:
+            print("CHECK FAILED: " + "; ".join(problems), file=sys.stderr)
             return 1
-        print("CHECK OK: %d characters" % len(LINE))
-        print(LINE)
+        print("CHECK OK: %d characters" % len(PLAN))
+        print(PLAN)
         return 0
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    path = write_entry(out_dir)
-    print("wrote %s (%d characters)" % (path, len(LINE)))
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    target = save_plan(folder)
+    print("wrote %s (%d characters)" % (target, len(PLAN)))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(run(sys.argv[1:]))
