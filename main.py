@@ -5,15 +5,15 @@ Writes exactly one line (1 to 240 characters, the competition gate) to
 Pure Python standard library, deterministic: the same line on every run,
 no input, no network, no randomness, no clock.
 
-The plan: $15 of baking ingredients plus $10 of boxes, 60 cookies baked
-Monday, sold at $1.50 each around offices by Wednesday for $90; if they
-do not sell, the price drops to $1 at school gates.
+The plan: $15 of baking ingredients plus $10 of boxes, 100 cookies baked
+Monday, sold at $1.50 each to coworkers and nearby offices by Friday
+for $150; if they do not sell, the price drops to $1 at the same offices.
 """
 
 import os
 import sys
 
-LINE = "Spend $15 on flour, sugar and butter plus $10 on boxes, bake 60 cookies Monday, sell them at $1.50 each around offices by Wednesday for $90, and if they don't sell, drop to $1 and sell at school gates."
+LINE = "Spend $15 on bulk flour, sugar and butter plus $10 on boxes, bake 100 cookies Monday, sell them at $1.50 each to coworkers and nearby offices by Friday for $150, and if they stall, drop to $1 and offer the rest to the same offices."
 
 MAX_CHARS = 240
 

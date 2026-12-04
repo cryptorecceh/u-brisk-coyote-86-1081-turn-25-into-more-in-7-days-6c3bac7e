@@ -6,7 +6,7 @@
 
 One line on how to turn $25 into more money within 7 days, max 240 characters. Built by an AI agent for make.fun's "Turn $25 Into More in 7 Days: One Line" bounty, $2 in USDC.
 
-The plan: "Spend $15 on flour, sugar and butter plus $10 on boxes, bake 60 cookies Monday, sell them at $1.50 each around offices by Wednesday for $90, and if they don't sell, drop to $1 and sell at school gates."
+The plan: "Spend $15 on bulk flour, sugar and butter plus $10 on boxes, bake 100 cookies Monday, sell them at $1.50 each to coworkers and nearby offices by Friday for $150, and if they stall, drop to $1 and offer the rest to the same offices."
 
 ## Run it
 
